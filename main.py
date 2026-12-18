@@ -1,4 +1,3 @@
-
 import json
 from pathlib import Path
 
@@ -13,8 +12,6 @@ def main():
     print("  Scientific Discovery Engine")
     print("================================\n")
 
-    # STEP 1: Read research paper
-
     pdf_path = "data/papers/research.pdf"
 
     print("[1] Reading research paper...")
@@ -22,20 +19,16 @@ def main():
     paper_data = read_research_paper(pdf_path)
 
     print("PDF successfully loaded.")
+    print("Title:", paper_data.get("title"))
+    print("Author:", paper_data.get("author"))
     print("Pages:", paper_data["total_pages"])
-
-    # STEP 2: Extract scientific claims
 
     print("\n[2] Extracting scientific claims...")
 
     extraction_result = extract_claims(paper_data)
 
-    print(
-        "Total claims extracted:",
-        extraction_result["total_claims"]
-    )
-
-    # STEP 3: Display extracted claims
+    print("\nTotal claims extracted:",
+          extraction_result["total_claims"])
 
     for index, claim in enumerate(
         extraction_result["claims"], start=1
@@ -46,21 +39,18 @@ def main():
         print("ID:", claim.claim_id)
         print("Claim:", claim.claim)
         print("Type:", claim.claim_type)
-
-        print(
-            "Supporting Evidence:",
-            claim.supporting_evidence
-        )
-
+        print("Evidence:", claim.evidence)
         print("Page:", claim.page_number)
-
         print("Status:", claim.status)
-
+        print("Validity:", claim.validity)
         print("Limitations:", claim.limitations)
-
         print("Counterarguments:", claim.counterarguments)
 
-    # STEP 4: Save extracted claims
+    if extraction_result["total_claims"] == 0:
+        raise RuntimeError(
+            "No claims were extracted. "
+            "GENESIS cannot mark this run as successful."
+        )
 
     output_directory = Path("data/processed")
 
@@ -80,7 +70,11 @@ def main():
         ]
     }
 
-    with open(output_file, "w", encoding="utf-8") as file:
+    with open(
+        output_file,
+        "w",
+        encoding="utf-8"
+    ) as file:
 
         json.dump(
             output_data,
@@ -93,6 +87,7 @@ def main():
     print("GENESIS EXTRACTION COMPLETED")
     print("================================")
 
+    print("Total claims:", extraction_result["total_claims"])
     print("Saved to:", output_file)
 
 

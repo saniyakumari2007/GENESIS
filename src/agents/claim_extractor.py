@@ -1,4 +1,3 @@
-
 import os
 import json
 import uuid
@@ -8,29 +7,17 @@ from langchain_nvidia_ai_endpoints import ChatNVIDIA
 
 from src.ledger.schema import Claim
 
-
 load_dotenv()
 
-
-# Initialize NVIDIA LLM
 llm = ChatNVIDIA(
-    model=os.getenv(
-        "NVIDIA_MODEL",
-        "nvidia/nemotron-3.5-super-v1-120b-a12b"
-    ),
+    model=os.getenv("NVIDIA_MODEL"),
     temperature=0
 )
 
 
 def extract_claims(paper_data):
 
-    """
-    Extract scientific claims from a research paper
-    and validate them using the Pydantic Claim schema.
-    """
-
     paper_id = str(uuid.uuid4())
-
     all_claims = []
 
     for page in paper_data["pages"]:
@@ -48,15 +35,15 @@ Your task is to identify explicit scientific claims
 from the provided research paper page.
 
 RULES:
-
 1. Extract only meaningful scientific claims.
 2. Do not invent information.
 3. Preserve the original meaning.
 4. Identify the type of claim.
-5. Extract the supporting evidence from the page.
+5. Extract supporting evidence from the text.
 6. Identify limitations if explicitly mentioned.
 7. Identify counterarguments if explicitly mentioned.
 8. Do not invent page numbers.
+9. Return an empty claims list if no meaningful claims exist.
 
 Return ONLY valid JSON in this format:
 
@@ -65,7 +52,8 @@ Return ONLY valid JSON in this format:
         {{
             "claim": "Scientific claim",
             "claim_type": "experimental/theoretical/methodological",
-            "supporting_evidence": "Evidence from the text",
+            "evidence": "Evidence from the text",
+            "validity": null,
             "limitations": [],
             "counterarguments": []
         }}
@@ -88,7 +76,6 @@ RESEARCH PAPER CONTENT:
 
             response_text = response.content
 
-            # Handle JSON response
             if isinstance(response_text, list):
                 response_text = "".join(
                     str(item) for item in response_text
@@ -96,7 +83,6 @@ RESEARCH PAPER CONTENT:
 
             response_text = response_text.strip()
 
-            # Remove markdown code fences if present
             if response_text.startswith("```"):
                 response_text = response_text.split(
                     "\n", 1
@@ -106,7 +92,6 @@ RESEARCH PAPER CONTENT:
 
             extracted_claims = result.get("claims", [])
 
-            # Validate each claim using Pydantic
             for item in extracted_claims:
 
                 claim_data = {
@@ -114,11 +99,10 @@ RESEARCH PAPER CONTENT:
                     "paper_id": paper_id,
                     "claim": item["claim"],
                     "claim_type": item["claim_type"],
-                    "supporting_evidence": item[
-                        "supporting_evidence"
-                    ],
+                    "evidence": item["evidence"],
                     "page_number": page_number,
                     "status": "pending",
+                    "validity": item.get("validity"),
                     "limitations": item.get("limitations", []),
                     "counterarguments": item.get(
                         "counterarguments", []
@@ -129,11 +113,16 @@ RESEARCH PAPER CONTENT:
 
                 all_claims.append(validated_claim)
 
+            print(
+                f"Page {page_number}: "
+                f"{len(extracted_claims)} claims extracted."
+            )
+
         except Exception as error:
 
-            print(
-                f"Error processing page {page_number}: {error}"
-            )
+            raise RuntimeError(
+                f"Claim extraction failed on page {page_number}: {error}"
+            ) from error
 
     return {
         "paper_id": paper_id,
