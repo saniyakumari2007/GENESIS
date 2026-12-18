@@ -1,5 +1,5 @@
+
 import pymupdf
-import re
 from pathlib import Path
 
 
@@ -7,69 +7,46 @@ def read_research_paper(pdf_path):
 
     pdf_path = Path(pdf_path)
 
+    # 1. Validate PDF path
     if not pdf_path.exists():
         raise FileNotFoundError("Research paper not found!")
 
-    document = pymupdf.open(pdf_path)
+    # 2. Open PDF safely using context manager
+    with pymupdf.open(pdf_path) as document:
 
-    # Extract PDF metadata
-    metadata = document.metadata
+        # 3. Handle empty PDFs
+        if len(document) == 0:
+            raise ValueError("The PDF contains no pages!")
 
-    title = metadata.get("title")
-    author = metadata.get("author")
+        # 4. Extract PDF metadata
+        metadata = document.metadata or {}
 
-    # Extract first-page text
-    first_page_text = document[0].get_text()
+        title = metadata.get("title") or None
+        author = metadata.get("author") or None
 
-    # Clean and separate first-page text into lines
-    lines = [
-        line.strip()
-        for line in first_page_text.split("\n")
-        if line.strip()
-    ]
+        # 5. Extract text from first page
+        first_page_text = document[0].get_text()
 
-    # Extract title if PDF metadata is missing
-    if not title:
+        # 6. Extract text from every page
+        pages = []
 
-        title_index = next(
-            (
-                i for i, line in enumerate(lines)
-                if "Layout-aware text extraction" in line
-            ),
-            None
-        )
+        for page_number, page in enumerate(document, start=1):
 
-        if title_index is not None:
-            title = " ".join(lines[title_index:title_index + 2])
+            text = page.get_text()
 
-    # Extract author if PDF metadata is missing
-    if not author:
+            pages.append({
+                "page_number": page_number,
+                "content": text
+            })
 
-        for line in lines:
+        # 7. Store paper information
+        paper_data = {
+            "title": title,
+            "author": author,
+            "total_pages": len(document),
+            "first_page_text": first_page_text,
+            "pages": pages
+        }
 
-            if "Cartic Ramakrishnan" in line:
-                author = line
-                break
-
-    # Store paper information
-    paper_data = {
-        "title": title,
-        "author": author,
-        "total_pages": len(document),
-        "first_page_text": first_page_text,
-        "pages": []
-    }
-
-    # Extract text from every page
-    for page_number, page in enumerate(document, start=1):
-
-        text = page.get_text()
-
-        paper_data["pages"].append({
-            "page_number": page_number,
-            "content": text
-        })
-
-    document.close()
-
+    # 8. Return extracted information
     return paper_data
