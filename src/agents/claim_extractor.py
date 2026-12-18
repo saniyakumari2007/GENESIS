@@ -1,4 +1,4 @@
-```python
+
 import os
 import json
 import uuid
@@ -140,4 +140,3 @@ RESEARCH PAPER CONTENT:
         "total_claims": len(all_claims),
         "claims": all_claims
     }
-```
