@@ -7,6 +7,7 @@ from src.agents.claim_extractor import extract_claims
 
 def main():
 
+
     print("\n================================")
     print("       GENESIS SYSTEM")
     print("  Scientific Discovery Engine")
