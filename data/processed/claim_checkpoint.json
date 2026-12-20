@@ -2,6 +2,8 @@
     "paper_id": "d9234ecd-5b01-4e37-b150-5c60cc477fcf",
     "fingerprint": "8df159c651f9b0f104e514c84c9f3c2daa652e7a482909817a53daafbd03b4ea",
     "completed_chunks": [
+        "10:1",
+        "10:2",
         "1:1",
         "2:1",
         "2:2",
@@ -11,7 +13,10 @@
         "5:2",
         "6:1",
         "7:1",
-        "8:1"
+        "8:1",
+        "8:2",
+        "9:1",
+        "9:2"
     ],
     "claims": [
         {
@@ -603,6 +608,132 @@
             "claim_type": "methodological",
             "evidence": "The method proposed in [22] relies on a commercial tool; a feature we seek to avoid here.",
             "page_number": 8,
+            "status": "pending",
+            "validity": null,
+            "limitations": [],
+            "counterarguments": []
+        },
+        {
+            "claim_id": "86cc6bfb-ac4a-48f3-b644-87f0050c0351",
+            "paper_id": "d9234ecd-5b01-4e37-b150-5c60cc477fcf",
+            "claim": "Their system does not use a rule-based classification of text blocks and may not be flexible enough to incorporate changes without substantial effort in feature engineering and retraining.",
+            "claim_type": "methodological",
+            "evidence": "this is due to the fact that their system does not use a rule-based classification of text blocks, and may not be flexible enough to incorporate this change without substantial effort in feature engineering and retraining.",
+            "page_number": 8,
+            "status": "pending",
+            "validity": null,
+            "limitations": [
+                "may not be flexible enough to incorporate this change without substantial effort in feature engineering and retraining"
+            ],
+            "counterarguments": []
+        },
+        {
+            "claim_id": "5d72608d-3cb4-4e31-8931-5935dc8a380e",
+            "paper_id": "d9234ecd-5b01-4e37-b150-5c60cc477fcf",
+            "claim": "The Mouse Genome Informatics (MGI) system used PDF extraction with commercial software (IntraPDF, PDFTron, and ProMiner) to generate text input for text-mining software, but did not describe the process or outcome in detail.",
+            "claim_type": "methodological",
+            "evidence": "PDF extraction was used in the Mouse Genome Informatics (MGI) system to generate text input for text-mining software in-situ [16]. They used a collection of commercial software (IntraPDF, PDFTron and specifically ProMiner) to extract text from PDF files but did not describe the process or outcome in detail, making it difficult to compare with our current work.",
+            "page_number": 8,
+            "status": "pending",
+            "validity": null,
+            "limitations": [
+                "did not describe the process or outcome in detail, making it difficult to compare with our current work"
+            ],
+            "counterarguments": []
+        },
+        {
+            "claim_id": "6672ddc1-e643-4ca6-a5c3-3c348c0c36c2",
+            "paper_id": "d9234ecd-5b01-4e37-b150-5c60cc477fcf",
+            "claim": "The Utopia documents platform uses PDF as the base framework for constructing an entire toolset within the familiar architecture of a paper.",
+            "claim_type": "methodological",
+            "evidence": "Another toolset of particular interest is the Utopia documents platform [24,25]. Utopia uses PDF as the base framework for constructing an entire toolset within the familiar architecture of a paper.",
+            "page_number": 8,
+            "status": "pending",
+            "validity": null,
+            "limitations": [],
+            "counterarguments": []
+        },
+        {
+            "claim_id": "e2f893e5-f6b2-4f5b-a453-b27d5731e3e9",
+            "paper_id": "d9234ecd-5b01-4e37-b150-5c60cc477fcf",
+            "claim": "The Utopia system performs text extraction with high accuracy but does so directly within the rubric of the Utopia system.",
+            "claim_type": "experimental",
+            "evidence": "As a first step, the Utopia system performs the text extraction process with a high accuracy, but it does so directly within the rubric of the Utopia system.",
+            "page_number": 8,
+            "status": "pending",
+            "validity": null,
+            "limitations": [
+                "it does so directly within the rubric of the Utopia system"
+            ],
+            "counterarguments": []
+        },
+        {
+            "claim_id": "603f76ab-e472-480a-b2a6-471a71a311cf",
+            "paper_id": "d9234ecd-5b01-4e37-b150-5c60cc477fcf",
+            "claim": "LA-PDFText is a library that provides low-level control of multiple components of the text extraction process and is designed specifically for use by other text mining developers.",
+            "claim_type": "methodological",
+            "evidence": "Our system is a library that provides low-level control of multiple components of the text extraction process and is designed specifically for use by other text mining developers.",
+            "page_number": 8,
+            "status": "pending",
+            "validity": null,
+            "limitations": [],
+            "counterarguments": []
+        },
+        {
+            "claim_id": "6759d6ce-0ce2-44e6-84c0-a5694af5aa73",
+            "paper_id": "d9234ecd-5b01-4e37-b150-5c60cc477fcf",
+            "claim": "LA-PDFText has a modular framework design that can incorporate different methods for block detection and block classification.",
+            "claim_type": "methodological",
+            "evidence": "The systems framework is designed in a modular fashion and can incorporate different methods for block detection and block classification.",
+            "page_number": 9,
+            "status": "pending",
+            "validity": null,
+            "limitations": [],
+            "counterarguments": []
+        },
+        {
+            "claim_id": "e57e7b88-47ba-4cb1-ab35-813028561666",
+            "paper_id": "d9234ecd-5b01-4e37-b150-5c60cc477fcf",
+            "claim": "LA-PDFText uses a three-stage process where each phase produces intermediate files for developers to monitor performance.",
+            "claim_type": "methodological",
+            "evidence": "During our evaluation process each phase of our systems three-stage process produces intermediate files meant specifically for use by developers to monitor performance.",
+            "page_number": 9,
+            "status": "pending",
+            "validity": null,
+            "limitations": [],
+            "counterarguments": []
+        },
+        {
+            "claim_id": "1f40dbba-bb32-453d-a931-2e155257481d",
+            "paper_id": "d9234ecd-5b01-4e37-b150-5c60cc477fcf",
+            "claim": "The block classification phase generates color-coded images of word blocks grouped by chunk block bounding boxes for each page to aid in debugging rule files.",
+            "claim_type": "methodological",
+            "evidence": "For instance, the block classification phase produces images each page showing color-coded word blocks grouped using chunk block bounding boxes. This has been an invaluable tool for debugging rule files used in the classification process.",
+            "page_number": 9,
+            "status": "pending",
+            "validity": null,
+            "limitations": [],
+            "counterarguments": []
+        },
+        {
+            "claim_id": "ef83e5b8-56cd-46d3-9965-d4d902fc2e16",
+            "paper_id": "d9234ecd-5b01-4e37-b150-5c60cc477fcf",
+            "claim": "The LA-PDFText code includes unit tests that demonstrate programmatic invocation of the system in all its modes of operation.",
+            "claim_type": "methodological",
+            "evidence": "Our code contains unit tests that show how to programmatically invoke our system in all its modes of operation.",
+            "page_number": 9,
+            "status": "pending",
+            "validity": null,
+            "limitations": [],
+            "counterarguments": []
+        },
+        {
+            "claim_id": "633c5af2-c865-4c42-877f-bf1053525225",
+            "paper_id": "d9234ecd-5b01-4e37-b150-5c60cc477fcf",
+            "claim": "LA-PDFText is flexible and adaptable to a variety of journal formats with minimal rule-development effort.",
+            "claim_type": "methodological",
+            "evidence": "We believe that it is a very useful tool for the BioNLP community owing to its flexibility and adaptability to a variety of journal formats with minimal rule-development effort.",
+            "page_number": 9,
             "status": "pending",
             "validity": null,
             "limitations": [],
