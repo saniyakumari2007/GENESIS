@@ -58,3 +58,55 @@ def check_claim_quality(claim):
 
     return response.content
 
+def run_quality_control(
+    input_path="data/processed/extracted_claims.json",
+    output_path="data/processed/quality_control_report.json"
+):
+
+    with open(input_path, "r", encoding="utf-8") as file:
+        data = json.load(file)
+
+    claims = data["claims"]
+
+    quality_results = []
+
+    for index, claim in enumerate(claims, start=1):
+
+        print(f"Checking claim {index}/{len(claims)}...")
+
+        response = check_claim_quality(claim)
+
+        response = response.strip()
+
+        if response.startswith("```"):
+            response = response.split("\n", 1)[1].rsplit("```", 1)[0]
+
+        start = response.find("{")
+        end = response.rfind("}")
+
+        if start == -1 or end == -1:
+            raise ValueError(f"Invalid JSON response for claim {index}")
+
+        qc_result = json.loads(response[start:end + 1])
+
+        quality_results.append({
+            "claim_id": claim["claim_id"],
+            "claim": claim["claim"],
+            "quality_control": qc_result
+        })
+
+    report = {
+        "paper_id": data["paper_id"],
+        "total_claims": len(claims),
+        "quality_results": quality_results
+    }
+
+    output_file = Path(output_path)
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(output_file, "w", encoding="utf-8") as file:
+        json.dump(report, file, indent=4, ensure_ascii=False)
+
+    print("\nQuality control completed!")
+    print(f"Report saved to: {output_path}")
+
