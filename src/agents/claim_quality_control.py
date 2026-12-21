@@ -1,9 +1,14 @@
 import json
+import os
 from pathlib import Path
 
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
 from dotenv import load_dotenv
-import os
+
+
+# ==========================================
+# 1. LOAD ENVIRONMENT VARIABLES
+# ==========================================
 
 load_dotenv()
 
@@ -12,11 +17,22 @@ model_name = os.getenv("NVIDIA_MODEL")
 if not model_name:
     raise ValueError("NVIDIA_MODEL is missing from the .env file.")
 
+
+# ==========================================
+# 2. INITIALIZE NVIDIA MODEL
+# ==========================================
+
 llm = ChatNVIDIA(
     model=model_name,
     temperature=0,
     timeout=180
 )
+
+
+# ==========================================
+# 3. CHECK INDIVIDUAL CLAIM QUALITY
+# ==========================================
+
 def check_claim_quality(claim):
 
     prompt = f"""
@@ -51,12 +67,17 @@ def check_claim_quality(claim):
     }}
 
     CLAIM:
-    {claim}
+    {json.dumps(claim, ensure_ascii=False)}
     """
 
     response = llm.invoke(prompt)
 
     return response.content
+
+
+# ==========================================
+# 4. PROCESS ALL EXTRACTED CLAIMS
+# ==========================================
 
 def run_quality_control(
     input_path="data/processed/extracted_claims.json",
@@ -78,22 +99,55 @@ def run_quality_control(
 
         response = response.strip()
 
+        # Remove Markdown code fences if returned by the LLM
         if response.startswith("```"):
             response = response.split("\n", 1)[1].rsplit("```", 1)[0]
 
+        # Extract JSON from the response
         start = response.find("{")
         end = response.rfind("}")
 
         if start == -1 or end == -1:
-            raise ValueError(f"Invalid JSON response for claim {index}")
+            raise ValueError(
+                f"Invalid JSON response for claim {index}"
+            )
 
         qc_result = json.loads(response[start:end + 1])
 
+        # Validate quality status
+        valid_statuses = [
+            "accepted",
+            "needs_review",
+            "rejected"
+        ]
+
+        if qc_result.get("quality_status") not in valid_statuses:
+            raise ValueError(
+                f"Invalid quality status for claim {index}"
+            )
+
+        # Validate issues
+        if not isinstance(qc_result.get("issues"), list):
+            raise ValueError(
+                f"Invalid issues format for claim {index}"
+            )
+
+        # Validate explanation
+        if not isinstance(qc_result.get("explanation"), str):
+            raise ValueError(
+                f"Invalid explanation for claim {index}"
+            )
+
+        # Store the result
         quality_results.append({
             "claim_id": claim["claim_id"],
             "claim": claim["claim"],
             "quality_control": qc_result
         })
+
+    # ======================================
+    # 5. CREATE FINAL QC REPORT
+    # ======================================
 
     report = {
         "paper_id": data["paper_id"],
@@ -105,8 +159,16 @@ def run_quality_control(
     output_file.parent.mkdir(parents=True, exist_ok=True)
 
     with open(output_file, "w", encoding="utf-8") as file:
-        json.dump(report, file, indent=4, ensure_ascii=False)
+        json.dump(
+            report,
+            file,
+            indent=4,
+            ensure_ascii=False
+        )
 
-    print("\nQuality control completed!")
+    print("\n================================")
+    print("GENESIS QUALITY CONTROL COMPLETE")
+    print("================================")
+
+    print(f"Total claims checked: {len(quality_results)}")
     print(f"Report saved to: {output_path}")
-
