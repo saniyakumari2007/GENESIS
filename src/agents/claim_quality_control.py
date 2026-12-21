@@ -44,11 +44,11 @@ def check_claim_quality(claim):
 
     Return ONLY valid JSON in this format:
 
-    {
+    {{
         "quality_status": "accepted/needs_review/rejected",
         "issues": [],
         "explanation": "Reason for the decision"
-    }
+    }}
 
     CLAIM:
     {claim}
@@ -57,3 +57,4 @@ def check_claim_quality(claim):
     response = llm.invoke(prompt)
 
     return response.content
+
