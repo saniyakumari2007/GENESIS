@@ -1,4 +1,5 @@
 import json
+from src.agents.claim_quality_control import check_claim_quality
 from pathlib import Path
 
 from src.utils.pdf_reader import read_research_paper
@@ -94,3 +95,24 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+    def test_qc_agent():
+
+    sample_claim = {
+        "claim_id": "TEST_001",
+        "claim": "LA-PDFText achieved an F1-score of 0.91.",
+        "claim_type": "experimental",
+        "evidence": "The paper reports an F1-score of 0.91.",
+        "page_number": 3
+    }
+
+    print("\nTesting GENESIS QC Agent...\n")
+
+    result = check_claim_quality(sample_claim)
+
+    print("QC AGENT RESPONSE:")
+    print(result)
+
+
+if __name__ == "__main__":
+    test_qc_agent()
