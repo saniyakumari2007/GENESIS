@@ -1,13 +1,12 @@
 import json
-from src.agents.claim_quality_control import check_claim_quality
 from pathlib import Path
 
 from src.utils.pdf_reader import read_research_paper
 from src.agents.claim_extractor import extract_claims
+from src.agents.claim_quality_control import check_claim_quality
 
 
 def main():
-
 
     print("\n================================")
     print("       GENESIS SYSTEM")
@@ -49,17 +48,10 @@ def main():
         print("Counterarguments:", claim.counterarguments)
 
     if extraction_result["total_claims"] == 0:
-        raise RuntimeError(
-            "No claims were extracted. "
-            "GENESIS cannot mark this run as successful."
-        )
+        raise RuntimeError("No claims were extracted.")
 
     output_directory = Path("data/processed")
-
-    output_directory.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    output_directory.mkdir(parents=True, exist_ok=True)
 
     output_file = output_directory / "extracted_claims.json"
 
@@ -72,33 +64,17 @@ def main():
         ]
     }
 
-    with open(
-        output_file,
-        "w",
-        encoding="utf-8"
-    ) as file:
+    with open(output_file, "w", encoding="utf-8") as file:
+        json.dump(output_data, file, indent=4, ensure_ascii=False)
 
-        json.dump(
-            output_data,
-            file,
-            indent=4,
-            ensure_ascii=False
-        )
-
-    print("\n================================")
-    print("GENESIS EXTRACTION COMPLETED")
-    print("================================")
-
+    print("\nGENESIS EXTRACTION COMPLETED")
     print("Total claims:", extraction_result["total_claims"])
     print("Saved to:", output_file)
 
 
-if __name__ == "__main__":
-    main()
+def test_qc_agent():
 
-    def test_qc_agent():
-
-         sample_claim = {
+    sample_claim = {
         "claim_id": "TEST_001",
         "claim": "LA-PDFText achieved an F1-score of 0.91.",
         "claim_type": "experimental",
@@ -110,7 +86,7 @@ if __name__ == "__main__":
 
     result = check_claim_quality(sample_claim)
 
-    print("QC AGENT RESPONSE:")
+    print("\nQC AGENT RESPONSE:")
     print(result)
 
 
