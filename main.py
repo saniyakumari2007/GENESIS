@@ -98,7 +98,7 @@ if __name__ == "__main__":
 
     def test_qc_agent():
 
-    sample_claim = {
+         sample_claim = {
         "claim_id": "TEST_001",
         "claim": "LA-PDFText achieved an F1-score of 0.91.",
         "claim_type": "experimental",
