@@ -6,6 +6,10 @@ from src.agents.claim_extractor import extract_claims
 from src.agents.claim_quality_control import check_claim_quality
 
 
+# ==========================================
+# 1. MAIN GENESIS EXTRACTION PIPELINE
+# ==========================================
+
 def main():
 
     print("\n================================")
@@ -65,30 +69,82 @@ def main():
     }
 
     with open(output_file, "w", encoding="utf-8") as file:
-        json.dump(output_data, file, indent=4, ensure_ascii=False)
 
-    print("\nGENESIS EXTRACTION COMPLETED")
+        json.dump(
+            output_data,
+            file,
+            indent=4,
+            ensure_ascii=False
+        )
+
+    print("\n================================")
+    print("GENESIS EXTRACTION COMPLETED")
+    print("================================")
+
     print("Total claims:", extraction_result["total_claims"])
     print("Saved to:", output_file)
 
 
+# ==========================================
+# 2. TEST QC AGENT ON A REAL CLAIM
+# ==========================================
+
 def test_qc_agent():
 
-    sample_claim = {
-        "claim_id": "TEST_001",
-        "claim": "LA-PDFText achieved an F1-score of 0.91.",
-        "claim_type": "experimental",
-        "evidence": "The paper reports an F1-score of 0.91.",
-        "page_number": 3
-    }
+    input_file = Path("data/processed/extracted_claims.json")
 
-    print("\nTesting GENESIS QC Agent...\n")
+    if not input_file.exists():
+        raise FileNotFoundError(
+            "Extracted claims file not found. "
+            "Run the extraction pipeline first."
+        )
+
+    with open(input_file, "r", encoding="utf-8") as file:
+        data = json.load(file)
+
+    claims = data.get("claims", [])
+
+    if not claims:
+        raise ValueError("No extracted claims found.")
+
+    # Select the first actual extracted claim
+    sample_claim = claims[0]
+
+    print("\n================================")
+    print("   GENESIS REAL CLAIM QC TEST")
+    print("================================")
+
+    print("\nClaim ID:")
+    print(sample_claim["claim_id"])
+
+    print("\nClaim:")
+    print(sample_claim["claim"])
+
+    print("\nEvidence:")
+    print(sample_claim["evidence"])
+
+    print("\nPage Number:")
+    print(sample_claim["page_number"])
+
+    print("\n[QC] Running Quality Control...\n")
 
     result = check_claim_quality(sample_claim)
 
-    print("\nQC AGENT RESPONSE:")
+    print("\n================================")
+    print("       QC AGENT RESULT")
+    print("================================")
+
     print(result)
 
 
+# ==========================================
+# 3. EXECUTION
+# ==========================================
+
 if __name__ == "__main__":
+
+    # Currently testing the QC Agent only.
     test_qc_agent()
+
+    # To run the complete PDF extraction pipeline later,
+    # replace test_qc_agent() with main().
