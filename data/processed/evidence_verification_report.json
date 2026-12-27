@@ -1,0 +1,23 @@
+{
+    "paper_id": "d9234ecd-5b01-4e37-b150-5c60cc477fcf",
+    "paper_title": null,
+    "total_claims": 59,
+    "completed_claims": 1,
+    "verification_results": [
+        {
+            "claim_id": "c911731d-a021-4ad3-91ed-92d7a0871da3",
+            "claim": "PDF is the most commonly used file format for online scientific publications.",
+            "page_number": 1,
+            "evidence": "The Portable Document Format (PDF) is the most commonly used file format for online scientific publications.",
+            "verification": {
+                "verification_status": "supported",
+                "evidence_type": "background_statement",
+                "supporting_pages": [
+                    1
+                ],
+                "issues": [],
+                "reasoning": "The original paper explicitly states in the Abstract Background section on page 1: 'The Portable Document Format (PDF) is the most commonly used file format for online scientific publications.' This matches the claim verbatim. The statement functions as a background premise motivating the research rather than an experimental result. No numerical values are involved, and the page reference is correct."
+            }
+        }
+    ]
+}
