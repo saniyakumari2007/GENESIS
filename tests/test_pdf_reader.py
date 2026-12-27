@@ -50,3 +50,43 @@ def test_invalid_pdf(tmp_path):
 
     with pytest.raises(Exception):
         read_research_paper(pdf_path)
+
+def test_empty_pdf(tmp_path, monkeypatch):
+
+    pdf_path = tmp_path / "empty.pdf"
+    pdf_path.touch()
+
+    class EmptyDocument:
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc_value, traceback):
+            pass
+
+        def __len__(self):
+            return 0
+
+    monkeypatch.setattr(
+        "src.utils.pdf_reader.pymupdf.open",
+        lambda path: EmptyDocument()
+    )
+
+    with pytest.raises(ValueError, match="no pages"):
+        read_research_paper(pdf_path)
+
+
+def test_blank_pdf(tmp_path):
+
+    pdf_path = tmp_path / "blank.pdf"
+
+    # Create a PDF with one blank page
+    doc = pymupdf.open()
+    doc.new_page()
+    doc.save(pdf_path)
+    doc.close()
+
+    result = read_research_paper(pdf_path)
+
+    assert result["total_pages"] == 1
+    assert result["pages"][0]["content"].strip() == ""
