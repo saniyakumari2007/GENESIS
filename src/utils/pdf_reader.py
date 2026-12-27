@@ -1,4 +1,3 @@
-
 import pymupdf
 from pathlib import Path
 
@@ -11,42 +10,59 @@ def read_research_paper(pdf_path):
     if not pdf_path.exists():
         raise FileNotFoundError("Research paper not found!")
 
-    # 2. Open PDF safely using context manager
-    with pymupdf.open(pdf_path) as document:
+    if not pdf_path.is_file():
+        raise ValueError("The provided path is not a file!")
 
-        # 3. Handle empty PDFs
-        if len(document) == 0:
-            raise ValueError("The PDF contains no pages!")
+    # 2. Validate file extension
+    if pdf_path.suffix.lower() != ".pdf":
+        raise ValueError("The provided file is not a PDF!")
 
-        # 4. Extract PDF metadata
-        metadata = document.metadata or {}
+    # 3. Open PDF safely
+    try:
+        with pymupdf.open(pdf_path) as document:
 
-        title = metadata.get("title") or None
-        author = metadata.get("author") or None
+            # 4. Handle empty PDFs
+            if len(document) == 0:
+                raise ValueError("The PDF contains no pages!")
 
-        # 5. Extract text from first page
-        first_page_text = document[0].get_text()
+            # 5. Extract metadata
+            metadata = document.metadata or {}
 
-        # 6. Extract text from every page
-        pages = []
+            title = metadata.get("title") or None
+            author = metadata.get("author") or None
 
-        for page_number, page in enumerate(document, start=1):
+            # 6. Extract text from first page
+            first_page_text = document[0].get_text()
 
-            text = page.get_text()
+            # 7. Extract text from every page
+            pages = []
 
-            pages.append({
-                "page_number": page_number,
-                "content": text
-            })
+            for page_number, page in enumerate(document, start=1):
 
-        # 7. Store paper information
-        paper_data = {
-            "title": title,
-            "author": author,
-            "total_pages": len(document),
-            "first_page_text": first_page_text,
-            "pages": pages
-        }
+                text = page.get_text()
 
-    # 8. Return extracted information
+                pages.append({
+                    "page_number": page_number,
+                    "content": text,
+                    "has_text": bool(text.strip())
+                })
+
+            # 8. Store paper information
+            paper_data = {
+                "title": title,
+                "author": author,
+                "total_pages": len(document),
+                "first_page_text": first_page_text,
+                "pages": pages
+            }
+
+    except ValueError:
+        raise
+
+    except Exception as error:
+        raise ValueError(
+            f"Unable to read research paper: {error}"
+        ) from error
+
+    # 9. Return extracted information
     return paper_data
