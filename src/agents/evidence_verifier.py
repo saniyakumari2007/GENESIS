@@ -543,7 +543,7 @@ def run_evidence_verification(
     # --------------------------------------------------------
     # Generate final report.
     # --------------------------------------------------------
-
+    
     final_report = {
         "paper_id": paper_id,
         "paper_title": paper_data["title"],
