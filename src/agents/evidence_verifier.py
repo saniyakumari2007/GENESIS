@@ -552,7 +552,7 @@ def run_evidence_verification(
         "verification_results": verification_results
     }
 
-    save_verification_report(
+    save_verification_report( 
         final_report,
         output_path
     )
